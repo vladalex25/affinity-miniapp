@@ -3,6 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#F1F1F5;--card:#FFFFFF;--text:#0F0F12;--text2:#5E5E66;--sep:#E6E6EB;--fill:#EDEDF2;--accent:#1F6FC5;--accentSoft:#B9D3EF;--link:#1F6FC5;--badge:#D92D20;
 --okS:#E3F4E8;--ok:#1B6E35;--warnS:#FFF1DC;--warn:#8A4B00;--dangerS:#FDE7E5;--danger:#B42318;--infoS:#E4EEFA;--info:#1F5FA8;--neutralS:#EDEDF2;--neutral:#5E5E66}
@@ -16,7 +17,7 @@ button{cursor:pointer}
 #hd{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:8px;padding:12px 16px 8px;min-height:52px}
 #hd h1{margin:0;font-size:22px;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icon-btn{width:44px;height:44px;border:0;border-radius:12px;background:transparent;display:grid;place-items:center;color:var(--link)}
-#main{padding:0 16px 96px}
+#main{padding:0 16px 104px}
 .card{background:var(--card);border-radius:14px;padding:14px;margin:0 0 12px}
 .card h2{margin:0 0 10px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;color:var(--text2)}
 .row{display:flex;align-items:center;gap:10px}
@@ -56,9 +57,9 @@ label{display:block;font-size:13px;color:var(--text2);margin:12px 0 6px}
 .note{border-radius:10px;padding:10px 12px;font-size:14px;margin:8px 0}
 a{color:var(--link);text-decoration:none}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var(--card);border-top:1px solid var(--sep);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
-#nav button{flex:1;border:0;background:transparent;min-height:52px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--text2);position:relative}
+#nav button{flex:1;border:0;background:transparent;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:500;color:var(--text2);position:relative}
 #nav button.on{color:var(--link)}
-#nav .bd{position:absolute;top:2px;left:calc(50% + 6px);background:var(--badge);color:#fff;border-radius:9px;min-width:18px;height:18px;font-size:11px;line-height:18px;padding:0 5px}
+#nav .bd{position:absolute;top:2px;left:calc(50% + 8px);background:var(--badge);color:#fff;border-radius:9px;min-width:18px;height:18px;font-size:11px;line-height:18px;padding:0 5px}
 #selbar{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--card);border-top:1px solid var(--sep);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
 #sheetWrap{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.4);display:none;align-items:flex-end}
 #sheetWrap.on{display:flex}
@@ -66,12 +67,15 @@ a{color:var(--link);text-decoration:none}
 #toast{position:fixed;left:16px;right:16px;bottom:84px;z-index:10;background:#1C1C1F;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;display:none}
 #toast.on{display:block}
 .center{text-align:center;padding:40px 0;color:var(--text2)}
+.sk{background:linear-gradient(90deg,var(--fill) 25%,var(--sep) 50%,var(--fill) 75%);background-size:200% 100%;animation:sk 1.2s linear infinite;border-radius:8px}
+@keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
+.spin svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
 <header id="hd"></header>
-<main id="main"><div class="center">Завантаження…</div></main>
+<main id="main"></main>
 <nav id="nav" hidden></nav>
 <div id="selbar" hidden></div>
 <div id="sheetWrap"><div id="sheet"></div></div>
@@ -114,50 +118,79 @@ function copy(text) {
   if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
 }
 
-// ---------- старт: initData і тема від Telegram
-(() => {
+// ---------- старт: initData і тема від Telegram (викликається в кінці скрипта)
+function boot() {
   const tg = window.Telegram && Telegram.WebApp;
   INIT = tg ? tg.initData : '';
   if (tg) { tg.ready(); tg.expand(); }
   const dark = tg && tg.colorScheme ? tg.colorScheme === 'dark' : !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.classList.toggle('dark', dark);
   if (!INIT) { document.getElementById('main').innerHTML = '<div class="center">Відкрийте застосунок через кнопку в боті Affinity.</div>'; return; }
+  const uid = tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id;
+  CK = uid ? 'affinity:' + uid : '';
+  const c = cacheGet();
+  // 1) каркас одразу: з кешу (дані минулого відкриття) або скелетон
+  if (c.me) { setMe(c.me); ['a', 'p', 'e', 'o'].forEach((t) => { if (c[t]) S.data[t] = c[t]; }); S.tab = S.tabs.length ? S.tabs[0][0] : ''; render(); }
+  else document.getElementById('main').innerHTML = SKEL;
+  // 2) доступи й перша вкладка — паралельно, не чекаючи одне одного
+  const first = S.tab || 'a';
+  BUSY[first] = 1;
+  const firstReq = LOAD[first]();
+  firstReq.catch(() => {}); // якщо цієї вкладки немає в доступах — помилку просто ігноруємо
   api('init').then((d) => {
-    S.me = d;
-    const p = d.p;
-    S.tabs = [['a', 'Аналітика', p.analytics], ['p', p.own ? 'Мої посилки' : 'Посилки', p.unpaid || p.ret || p.retadd || p.vyd],
-      ['e', 'Фінанси', p.lim || p.bal || p.exp || p.exch || p.pnl], ['o', 'Замовлення', p.orders]].filter((t) => t[2]);
-    S.pfs = [['branch', 'Відділення', p.unpaid], ['road', 'Дорога', p.unpaid], ['ret', 'Повернення', p.ret || p.retadd], ['vyd', 'Видача', p.vyd]].filter((t) => t[2]);
-    S.pf = S.pfs.length ? S.pfs[0][0] : '';
-    go(S.tabs.length ? S.tabs[0][0] : '');
-  }).catch(showErr);
-})();
+    cachePut('me', d); setMe(d);
+    const ids = S.tabs.map((t) => t[0]);
+    if (!ids.includes(S.tab)) S.tab = ids[0] || '';
+    S.form = ''; render();
+    ids.forEach((t) => { if (t === first) firstReq.then((x) => got(t, x), (e) => fail(t, e)); else refresh(t); }); // решта вкладок — фоном, паралельно
+  }).catch((e) => { if (c.me) toast(e.message); else showErr(e); });
+}
+// ---------- кеш (localStorage, окремо для кожного Telegram-акаунта): показуємо одразу, потім оновлюємо
+let CK = '';
+const cacheGet = () => { try { return JSON.parse(localStorage.getItem(CK)) || {}; } catch (e) { return {}; } };
+const cachePut = (k, v) => { if (!CK) return; try { const c = cacheGet(); c[k] = v; localStorage.setItem(CK, JSON.stringify(c)); } catch (e) {} };
+const SKEL = '<div class="kpis">' + '<div class="kpi"><div class="sk" style="height:12px;width:60%"></div><div class="sk" style="height:24px;margin-top:10px"></div></div>'.repeat(4) + '</div>' +
+  ('<div class="card"><div class="sk" style="height:12px;width:40%;margin-bottom:14px"></div>' + '<div class="sk" style="height:14px;margin:10px 0"></div>'.repeat(3) + '</div>').repeat(2);
+function setMe(d) {
+  S.me = d;
+  const p = d.p;
+  S.tabs = [['a', 'Аналітика', p.analytics], ['p', p.own ? 'Мої посилки' : 'Посилки', p.unpaid || p.ret || p.retadd || p.vyd],
+    ['e', 'Фінанси', p.lim || p.bal || p.exp || p.exch || p.pnl], ['o', 'Замовлення', p.orders]].filter((t) => t[2]);
+  S.pfs = [['branch', 'Відділення', p.unpaid], ['road', 'Дорога', p.unpaid], ['ret', 'Повернення', p.ret || p.retadd], ['vyd', 'Видача', p.vyd]].filter((t) => t[2]);
+  if (!S.pfs.some((t) => t[0] === S.pf)) S.pf = S.pfs.length ? S.pfs[0][0] : '';
+}
 function showErr(e) { document.getElementById('main').innerHTML = '<div class="center">' + h(e.message) + '</div>'; }
 
 // ---------- навігація і завантаження
 const LOAD = { a: () => api('analytics', { per: S.per }), p: () => api('parcels'), e: () => api('finance'), o: () => api('orders', { f: S.of, q: S.q }) };
 function go(tab) { S.tab = tab; S.form = ''; S.selMode = false; S.sel = {}; S.open = ''; if (!S.data[tab]) load(); else render(); }
-function load(tab) {
-  tab = tab || S.tab;
-  S.data[tab] = null; render();
-  LOAD[tab]().then((d) => { S.data[tab] = d; if (S.tab === tab) render(); }).catch((e) => { S.data[tab] = { err: e.message }; if (S.tab === tab) render(); });
-}
-function render() {
+const BUSY = {};
+const cacheable = (tab) => (tab !== 'a' || S.per === 'today') && (tab !== 'o' || (S.of === 'all' && !S.q));
+function got(tab, d) { BUSY[tab] = 0; S.data[tab] = d; if (cacheable(tab)) cachePut(tab, d); if (S.tab === tab && !S.form) render(); else renderHd(); }
+function fail(tab, e) { BUSY[tab] = 0; if (S.data[tab] && !S.data[tab].err) { if (S.tab === tab) { renderHd(); toast(e.message); } return; } S.data[tab] = { err: e.message }; if (S.tab === tab && !S.form) render(); }
+// оновити дані вкладки, не прибираючи старі з екрана (крутиться лише іконка оновлення)
+function refresh(tab) { BUSY[tab] = 1; if (S.tab === tab) renderHd(); LOAD[tab]().then((d) => got(tab, d), (e) => fail(tab, e)); }
+// завантажити з нуля (змінився фільтр/період): скелетон, поки чекаємо
+function load(tab) { tab = tab || S.tab; S.data[tab] = null; render(); refresh(tab); }
+function renderHd() {
   const titles = { a: 'Аналітика', p: S.form === 'ret' ? 'Нове повернення' : (S.me.p.own ? 'Мої посилки' : 'Посилки'), o: 'Замовлення',
     e: { limY: 'Ліміти за рік', exp: 'Нова витрата', x: 'Обмін валют', rec: S.f.step === 2 ? 'Підтвердження' : 'Звірка залишку' }[S.form] || 'Фінанси' };
   document.getElementById('hd').innerHTML = (S.form ? '<button class="icon-btn" data-a="back" aria-label="Назад">' + svg('back') + '</button>' : '') +
-    '<h1>' + h(titles[S.tab] || 'Affinity') + '</h1>' + (S.form ? '' : '<button class="icon-btn" data-a="reload" aria-label="Оновити">' + svg('reload', 22) + '</button>');
+    '<h1>' + h(titles[S.tab] || 'Affinity') + '</h1>' + (S.form ? '' : '<button class="icon-btn' + (BUSY[S.tab] ? ' spin' : '') + '" data-a="reload" aria-label="Оновити">' + svg('reload', 22) + '</button>');
+}
+function render() {
+  renderHd();
   const d = S.data[S.tab];
   const m = document.getElementById('main');
   if (!S.tab) m.innerHTML = '<div class="center">Немає доступних розділів.</div>';
   else if (S.form) m.innerHTML = FORMS[S.form]();
-  else if (!d) m.innerHTML = '<div class="center">Завантаження…</div>';
+  else if (!d) m.innerHTML = SKEL;
   else if (d.err) m.innerHTML = '<div class="center">' + h(d.err) + '<br><br><button class="btn sm sec" data-a="reload">Спробувати ще</button></div>';
   else m.innerHTML = VIEWS[S.tab](d);
   const nav = document.getElementById('nav');
   nav.hidden = !!S.form || S.selMode || S.tabs.length < 2;
   nav.innerHTML = S.tabs.map(([id, label]) => { const b = badge(id);
-    return '<button data-a="tab" data-v="' + id + '" class="' + (S.tab === id ? 'on' : '') + '">' + svg(id) + '<span>' + h(label) + '</span>' + (b ? '<span class="bd">' + b + '</span>' : '') + '</button>'; }).join('');
+    return '<button data-a="tab" data-v="' + id + '" class="' + (S.tab === id ? 'on' : '') + '">' + svg(id, 28) + '<span>' + h(label) + '</span>' + (b ? '<span class="bd">' + b + '</span>' : '') + '</button>'; }).join('');
   renderSelBar(); renderSheet(); syncForm();
 }
 function badge(id) {
@@ -444,7 +477,7 @@ function run(btn, p, okMsg, after) {
     .catch((e) => { S.busy = false; if (btn) { btn.disabled = false; btn.textContent = btn.dataset.t; } toast(e.message); syncForm(); });
 }
 const ACT = {
-  tab: (v) => go(v), reload: () => load(), back: () => { S.form = ''; S.f = {}; render(); },
+  tab: (v) => go(v), reload: () => refresh(S.tab), back: () => { S.form = ''; S.f = {}; render(); },
   per: (v) => { S.per = v; S.day = null; load('a'); }, day: (v) => { S.day = +v; render(); },
   pf: (v) => { S.pf = v; S.selMode = false; S.sel = {}; render(); },
   selMode: () => { S.selMode = !S.selMode; S.sel = {}; render(); },
@@ -500,6 +533,7 @@ document.addEventListener('input', (e) => {
   if (e.target.dataset.rerender || f === 'dother') { if (f === 'acc') S.f.fact = ''; render(); } else syncForm();
 });
 document.addEventListener('change', (e) => { const f = e.target.dataset && e.target.dataset.f; if (f && e.target.tagName === 'SELECT') { S.f[f] = e.target.value; if (e.target.dataset.rerender) { S.f.fact = ''; render(); } else syncForm(); } });
+boot();
 </script>
 </body>
 </html>
