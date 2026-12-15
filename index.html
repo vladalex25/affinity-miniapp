@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+:root{--bg:#F1F1F5;--card:#FFFFFF;--text:#0F0F12;--text2:#5E5E66;--sep:#E6E6EB;--fill:#EDEDF2;--accent:#1F6FC5;--accentSoft:#B9D3EF;--link:#1F6FC5;--badge:#D92D20;
+--okS:#E3F4E8;--ok:#1B6E35;--warnS:#FFF1DC;--warn:#8A4B00;--dangerS:#FDE7E5;--danger:#B42318;--infoS:#E4EEFA;--info:#1F5FA8;--neutralS:#EDEDF2;--neutral:#5E5E66}
+html.dark{--bg:#0E0E10;--card:#1C1C1F;--text:#F5F5F7;--text2:#A1A1AA;--sep:#2E2E33;--fill:#2A2A2E;--accent:#2D6FD8;--accentSoft:#27406A;--link:#6AAEF5;--badge:#E5484D;
+--okS:#12301E;--ok:#5BD38A;--warnS:#3A2A0F;--warn:#F2B35A;--dangerS:#3D1614;--danger:#FF7B72;--infoS:#132A45;--info:#7DB5F5;--neutralS:#2A2A2E;--neutral:#A1A1AA}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+#hd{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:8px;padding:12px 16px 8px;min-height:52px}
+#hd h1{margin:0;font-size:22px;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{width:44px;height:44px;border:0;border-radius:12px;background:transparent;display:grid;place-items:center;color:var(--link)}
+#main{padding:0 16px 96px}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:0 0 12px}
+.card h2{margin:0 0 10px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;color:var(--text2)}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.muted{color:var(--text2);font-size:13px}
+.big{font-size:22px;font-weight:700}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;margin:0 0 12px}
+.seg button{flex:1;min-height:34px;border:0;border-radius:8px;background:transparent;color:var(--text2);font-size:14px}
+.seg button.on{background:var(--card);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chip{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--sep);background:var(--card);font-size:14px}
+.chip.on{border-color:var(--accent);background:var(--accent);color:#fff}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.kpi{background:var(--card);border-radius:14px;padding:12px}
+.kpi .v{font-size:22px;font-weight:700;margin:2px 0 6px}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.t-ok{background:var(--okS);color:var(--ok)}.t-warn{background:var(--warnS);color:var(--warn)}.t-danger{background:var(--dangerS);color:var(--danger)}
+.t-info{background:var(--infoS);color:var(--info)}.t-neutral{background:var(--neutralS);color:var(--neutral)}
+.bar{height:8px;border-radius:4px;background:var(--fill);overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+.chart{display:flex;align-items:flex-end;gap:3px;height:110px;margin:8px 0}
+.chart button{flex:1;border:0;padding:0;border-radius:3px 3px 0 0;background:var(--accentSoft);min-width:0}
+.chart button.on{background:var(--accent)}.chart button.zero{background:var(--fill)}
+.list>*+*{border-top:1px solid var(--sep)}
+.item{width:100%;text-align:left;border:0;background:transparent;padding:12px 0}
+.item .t{font-weight:600}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--sep);font-size:14px}
+.kv:first-child{border-top:0}.kv span:first-child{color:var(--text2)}.kv span:last-child{text-align:right;word-break:break-word}
+.btn{min-height:44px;width:100%;border:0;border-radius:12px;background:var(--accent);color:#fff;font-weight:600;padding:0 14px}
+.btn.sec{background:var(--fill);color:var(--text)}.btn[disabled]{background:var(--fill);color:var(--text2)}
+.btn.sm{width:auto;min-height:36px;font-size:14px}
+.btns{display:flex;gap:8px}.btns .btn{flex:1}
+label{display:block;font-size:13px;color:var(--text2);margin:12px 0 6px}
+.inp{width:100%;min-height:44px;border:1px solid var(--sep);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px}
+.box{width:22px;height:22px;flex:none;border:2px solid var(--text2);border-radius:6px;display:grid;place-items:center;color:#fff;font-size:14px}
+.box.on{background:var(--accent);border-color:var(--accent)}
+.note{border-radius:10px;padding:10px 12px;font-size:14px;margin:8px 0}
+a{color:var(--link);text-decoration:none}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var(--card);border-top:1px solid var(--sep);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+#nav button{flex:1;border:0;background:transparent;min-height:52px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--text2);position:relative}
+#nav button.on{color:var(--link)}
+#nav .bd{position:absolute;top:2px;left:calc(50% + 6px);background:var(--badge);color:#fff;border-radius:9px;min-width:18px;height:18px;font-size:11px;line-height:18px;padding:0 5px}
+#selbar{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--card);border-top:1px solid var(--sep);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+#sheetWrap{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.4);display:none;align-items:flex-end}
+#sheetWrap.on{display:flex}
+#sheet{background:var(--bg);width:100%;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+#toast{position:fixed;left:16px;right:16px;bottom:84px;z-index:10;background:#1C1C1F;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;display:none}
+#toast.on{display:block}
+.center{text-align:center;padding:40px 0;color:var(--text2)}
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<header id="hd"></header>
+<main id="main"><div class="center">Завантаження…</div></main>
+<nav id="nav" hidden></nav>
+<div id="selbar" hidden></div>
+<div id="sheetWrap"><div id="sheet"></div></div>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+let INIT = '';
+const S = { tab: '', form: '', me: null, data: {}, per: 'today', day: null, pf: '', of: 'all', q: '', sel: {}, selMode: false,
+  open: '', sheet: null, f: {}, busy: false };
+
+// ---------- утиліти
+const h = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const fmt = (n) => { const r = Math.round(Math.abs(Number(n) || 0)); return (n < 0 && r ? '−' : '') + String(r).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); };
+const money = (n, cur) => fmt(n) + (cur === 'USD' ? ' $' : ' грн');
+const num = (v) => parseFloat(String(v == null ? '' : v).replace(/[\s ]/g, '').replace(',', '.'));
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const short = (s) => String(s || '').replace(/[^\p{L}\p{N}\s'’.\-]/gu, '').replace(/\s+/g, ' ').trim();
+const ddmmyyyy = (d) => [d.getDate(), d.getMonth() + 1].map((x) => String(x).padStart(2, '0')).join('.') + '.' + d.getFullYear();
+const tone = (k, txt) => '<span class="pill t-' + k + '">' + h(txt) + '</span>';
+const delta = (a, b) => { if (b == null || !b) return ''; const d = Math.round((a - b) / b * 100); return d === 0 ? tone('neutral', '0%') : tone(d > 0 ? 'ok' : 'danger', (d > 0 ? '▲ ' : '▼ ') + Math.abs(d) + '%'); };
+const ICON = {
+  a: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', p: '<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/>',
+  e: '<rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20M16 15h2"/>', o: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>', reload: '<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/>' };
+const svg = (k, s) => '<svg width="' + (s || 24) + '" height="' + (s || 24) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[k] + '</svg>';
+
+// Дані — з бота в Apps Script (той самий веб-застосунок, що й вебхук); доступ перевіряє підпис initData
+const API = 'https://script.google.com/macros/s/AKfycbxlhoTna4vV_9L8q1fPIgUwnmSVnwzfdd8Cf_kPFpi7qZCq6ZY1cyQu5b13mqbetUColQ/exec';
+function api(action, args) {
+  return fetch(API, { method: 'POST', body: JSON.stringify({ ma: 1, initData: INIT, action: action, args: args || {} }) })
+    .catch(() => { throw new Error('Немає зв’язку'); })
+    .then((r) => r.json())
+    .then((r) => { if (!r.ok) throw new Error(r.error); return r.data; });
+}
+let toastT;
+function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+function copy(text) {
+  const done = () => toast('Скопійовано');
+  const fallback = () => { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Не вдалося скопіювати'); } ta.remove(); };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+}
+
+// ---------- старт: initData і тема від Telegram
+(() => {
+  const tg = window.Telegram && Telegram.WebApp;
+  INIT = tg ? tg.initData : '';
+  if (tg) { tg.ready(); tg.expand(); }
+  const dark = tg && tg.colorScheme ? tg.colorScheme === 'dark' : !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.classList.toggle('dark', dark);
+  if (!INIT) { document.getElementById('main').innerHTML = '<div class="center">Відкрийте застосунок через кнопку в боті Affinity.</div>'; return; }
+  api('init').then((d) => {
+    S.me = d;
+    const p = d.p;
+    S.tabs = [['a', 'Аналітика', p.analytics], ['p', p.own ? 'Мої посилки' : 'Посилки', p.unpaid || p.ret || p.retadd || p.vyd],
+      ['e', 'Фінанси', p.lim || p.bal || p.exp || p.exch || p.pnl], ['o', 'Замовлення', p.orders]].filter((t) => t[2]);
+    S.pfs = [['branch', 'Відділення', p.unpaid], ['road', 'Дорога', p.unpaid], ['ret', 'Повернення', p.ret || p.retadd], ['vyd', 'Видача', p.vyd]].filter((t) => t[2]);
+    S.pf = S.pfs.length ? S.pfs[0][0] : '';
+    go(S.tabs.length ? S.tabs[0][0] : '');
+  }).catch(showErr);
+})();
+function showErr(e) { document.getElementById('main').innerHTML = '<div class="center">' + h(e.message) + '</div>'; }
+
+// ---------- навігація і завантаження
+const LOAD = { a: () => api('analytics', { per: S.per }), p: () => api('parcels'), e: () => api('finance'), o: () => api('orders', { f: S.of, q: S.q }) };
+function go(tab) { S.tab = tab; S.form = ''; S.selMode = false; S.sel = {}; S.open = ''; if (!S.data[tab]) load(); else render(); }
+function load(tab) {
+  tab = tab || S.tab;
+  S.data[tab] = null; render();
+  LOAD[tab]().then((d) => { S.data[tab] = d; if (S.tab === tab) render(); }).catch((e) => { S.data[tab] = { err: e.message }; if (S.tab === tab) render(); });
+}
+function render() {
+  const titles = { a: 'Аналітика', p: S.form === 'ret' ? 'Нове повернення' : (S.me.p.own ? 'Мої посилки' : 'Посилки'), o: 'Замовлення',
+    e: { limY: 'Ліміти за рік', exp: 'Нова витрата', x: 'Обмін валют', rec: S.f.step === 2 ? 'Підтвердження' : 'Звірка залишку' }[S.form] || 'Фінанси' };
+  document.getElementById('hd').innerHTML = (S.form ? '<button class="icon-btn" data-a="back" aria-label="Назад">' + svg('back') + '</button>' : '') +
+    '<h1>' + h(titles[S.tab] || 'Affinity') + '</h1>' + (S.form ? '' : '<button class="icon-btn" data-a="reload" aria-label="Оновити">' + svg('reload', 22) + '</button>');
+  const d = S.data[S.tab];
+  const m = document.getElementById('main');
+  if (!S.tab) m.innerHTML = '<div class="center">Немає доступних розділів.</div>';
+  else if (S.form) m.innerHTML = FORMS[S.form]();
+  else if (!d) m.innerHTML = '<div class="center">Завантаження…</div>';
+  else if (d.err) m.innerHTML = '<div class="center">' + h(d.err) + '<br><br><button class="btn sm sec" data-a="reload">Спробувати ще</button></div>';
+  else m.innerHTML = VIEWS[S.tab](d);
+  const nav = document.getElementById('nav');
+  nav.hidden = !!S.form || S.selMode || S.tabs.length < 2;
+  nav.innerHTML = S.tabs.map(([id, label]) => { const b = badge(id);
+    return '<button data-a="tab" data-v="' + id + '" class="' + (S.tab === id ? 'on' : '') + '">' + svg(id) + '<span>' + h(label) + '</span>' + (b ? '<span class="bd">' + b + '</span>' : '') + '</button>'; }).join('');
+  renderSelBar(); renderSheet(); syncForm();
+}
+function badge(id) {
+  const d = S.data[id];
+  if (!d || d.err) return '';
+  if (id === 'p' && d.branch) return d.branch.filter((x) => x.days > 5).length || '';
+  if (id === 'o' && d.counts) return (d.counts.nocheck + d.counts.cancel) || '';
+  return '';
+}
+
+// ---------- 📊 Аналітика
+const VIEWS = {};
+VIEWS.a = (d) => {
+  const seg = '<div class="seg">' + [['today', 'Сьогодні'], ['week', 'Тиждень'], ['month', 'Місяць']].map(([id, l]) =>
+    '<button data-a="per" data-v="' + id + '" class="' + (S.per === id ? 'on' : '') + '">' + l + '</button>').join('') + '</div>';
+  const c = d.cur, pv = d.prev, pl = d.plan, my = d.own ? 'Мій оборот' : 'Оборот';
+  const vs = { today: 'до вчора', week: 'до мин. тижня' }[d.per] || '';
+  const k = [
+    [my, money(c.usd, 'USD'), d.per === 'month' ? (pl.plan ? tone(pl.fact >= pl.plan ? 'ok' : 'warn', pct(pl.fact, pl.plan) + '% плану') : tone('neutral', 'план не вказано')) : delta(c.usd, pv && pv.usd) + ' <span class="muted">' + vs + '</span>'],
+    [d.own ? 'Мої замовлення' : 'Замовлень', fmt(c.n), pv ? delta(c.n, pv.n) : ''],
+    ['Середній чек', money(c.avg, 'USD'), pv ? delta(c.avg, pv.avg) : ''],
+    ['Прогноз місяця', money(pl.trend, 'USD'), pl.plan ? tone(pl.trend >= pl.plan ? 'ok' : (pl.trend >= pl.plan * 0.9 ? 'warn' : 'danger'), pct(pl.trend, pl.plan) + '% плану') : ''],
+  ].map(([l, v, s]) => '<div class="kpi"><div class="muted">' + h(l) + '</div><div class="v">' + v + '</div>' + s + '</div>').join('');
+  let plan = '';
+  if (pl.plan) plan = '<div class="card"><h2>План / факт місяця</h2><div class="between"><span class="big">' + money(pl.fact, 'USD') + '</span><span class="muted">з ' + money(pl.plan, 'USD') + '</span></div>' +
+    '<div class="bar"><i style="width:' + Math.min(100, pct(pl.fact, pl.plan)) + '%"></i></div><div class="muted">' + pct(pl.fact, pl.plan) + '% · тренд ' + money(pl.trend, 'USD') +
+    (pl.needPerDay ? ' · треба ' + money(pl.needPerDay, 'USD') + ' на робочий день' : '') + '</div></div>';
+  const max = Math.max(1, ...d.days.map((x) => x.usd || 0));
+  const sel = S.day == null ? d.dayNow : S.day, sd = d.days[sel - 1] || {};
+  const mn = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'][new Date().getMonth()];
+  const chart = '<div class="card"><h2>Продажі по днях</h2><div class="between"><span>' + sel + ' ' + mn + (sel === d.dayNow ? ', сьогодні' : '') + '</span><b>' +
+    (sd.usd == null ? '—' : (sd.usd ? money(sd.usd, 'USD') + ' · ' + sd.n + ' замовл.' : 'продажів немає')) + '</b></div><div class="chart">' +
+    d.days.map((x) => '<button data-a="day" data-v="' + x.d + '" aria-label="' + x.d + ' ' + mn + '" class="' + (x.d === sel ? 'on' : (!x.usd ? 'zero' : '')) + '" style="height:' +
+      Math.max(4, Math.round((x.usd || 0) / max * 100)) + '%"' + (x.usd == null ? ' disabled' : '') + '></button>').join('') + '</div></div>';
+  const top = d.mgrs[0] ? d.mgrs[0].usd : 1;
+  const mg = '<div class="card"><h2>Менеджери · ' + h({ today: 'сьогодні', week: 'тиждень', month: 'місяць' }[d.per]) + '</h2><div class="list">' +
+    (d.mgrs.length ? d.mgrs.map((x) => '<div class="item"><div class="between"><span class="t"' + (x.me ? ' style="color:var(--link)"' : '') + '>' + h(x.name) + '</span><b>' + money(x.usd, 'USD') + '</b></div>' +
+      '<div class="bar"><i style="width:' + pct(x.usd, top) + '%"></i></div><div class="muted">' + x.share + '% · ' + x.n + ' замовл. · чек ' + money(x.n ? x.usd / x.n : 0, 'USD') + '</div></div>').join('')
+      : '<div class="muted">Продажів ще немає</div>') + '</div></div>';
+  return seg + '<div class="kpis">' + k + '</div>' + plan + chart + mg;
+};
+
+// ---------- 🚚 Посилки
+VIEWS.p = (d) => {
+  const p = S.me.p, waitRet = (d.rets || []).filter((r) => r.arrived).length;
+  const tiles = [['branch', (d.branch || []).length, 'у відділенні', p.unpaid], ['road', (d.road || []).length, 'у дорозі', p.unpaid], ['ret', waitRet, 'повернень чекають', p.ret]]
+    .filter((t) => t[3]).map(([id, v, l]) => '<button class="kpi" style="border:2px solid ' + (S.pf === id ? 'var(--accent)' : 'transparent') + ';text-align:left" data-a="pf" data-v="' + id + '"><div class="v">' + v + '</div><div class="muted">' + l + '</div></button>').join('');
+  const seg = S.pfs.length > 1 ? '<div class="seg">' + S.pfs.map(([id, l]) => '<button data-a="pf" data-v="' + id + '" class="' + (S.pf === id ? 'on' : '') + '">' + l + '</button>').join('') + '</div>' : '';
+  let body = '';
+  if (S.pf === 'branch') {
+    body = '<div class="between" style="margin:0 0 8px"><span class="muted">' + (S.selMode ? 'Торкніться посилок, щоб вибрати' : 'Найдовші зверху') + '</span>' +
+      (d.branch.length ? '<button class="btn sm sec" data-a="selMode">' + (S.selMode ? 'Готово' : 'Вибрати') + '</button>' : '') + '</div>' +
+      cardList(d.branch.map((x, i) => {
+        const k = x.paidNow || x.days > 5 ? 'danger' : (x.days >= 4 ? 'warn' : 'neutral');
+        return '<button class="item" data-a="parcel" data-v="b' + i + '"><div class="row">' + (S.selMode ? '<span class="box' + (S.sel[x.ttn] ? ' on' : '') + '">' + (S.sel[x.ttn] ? '✓' : '') + '</span>' : '') +
+          '<div style="flex:1;min-width:0"><div class="between"><span class="t">№' + h(x.no) + '</span><b>' + money(x.total, x.cur) + '</b></div>' +
+          '<div style="margin:4px 0">' + tone(k, x.days + ' дн у відділенні') + '</div><div class="muted">' + h(short(x.fop)) + (x.storageFrom ? ' · платне з ' + h(x.storageFrom) : '') + (p.own ? '' : ' · ' + h(x.mgr)) + '</div>' +
+          (x.client ? '<div class="muted">' + h(x.client) + '</div>' : '') + '</div></div></button>';
+      }), 'У відділенні посилок немає');
+  } else if (S.pf === 'road') {
+    body = cardList(d.road.map((x, i) => '<button class="item" data-a="parcel" data-v="r' + i + '"><div class="between"><span class="t">№' + h(x.no) + '</span><b>' + money(x.total, x.cur) + '</b></div>' +
+      '<div style="margin:4px 0">' + tone('info', x.status || 'статус НП невідомий') + (x.eta ? ' <span class="muted">план ' + h(x.eta) + '</span>' : '') + '</div>' +
+      '<div class="muted">' + h(short(x.fop)) + ' · ' + h(x.payType) + (p.own ? '' : ' · ' + h(x.mgr)) + '</div></button>'), 'У дорозі посилок немає');
+  } else if (S.pf === 'ret') {
+    body = (p.retadd ? '<button class="btn" data-a="openRet" style="margin:0 0 12px">+ Додати повернення</button>' : '') + (p.ret ? cardList(d.rets.map((r) => {
+      const k = r.arrived ? 'warn' : 'neutral';
+      return '<div class="item"><div class="between"><span class="t">' + (r.no ? 'Замовлення №' + h(r.no) : 'Без замовлення') + '</span><b>' + (r.sum ? money(r.sum) : '—') + '</b></div>' +
+        '<div style="margin:4px 0">' + tone(k, r.arrived ? 'Прибуло у відділення ' + r.arrived : (r.status || 'У дорозі')) + '</div>' +
+        '<div class="muted">ТТН ' + h(r.ttn) + ' · ' + h(short(r.fop)) + (r.ship ? ' · доставка ' + money(r.ship) : '') + (r.who ? ' · додав ' + h(r.who) : '') + '</div>' +
+        (r.note ? '<div class="muted">' + h(r.note) + '</div>' : '') +
+        (r.arrived ? '<div style="margin-top:8px"><button class="btn sm" data-a="retTaken" data-v="' + h(r.ttn) + '">Забрали</button></div>' : '') + '</div>';
+    }), 'Повернень у дорозі немає') : '');
+  } else if (S.pf === 'vyd') {
+    const by = {};
+    d.vyd.forEach((x) => (by[x.mgr] = by[x.mgr] || []).push(x));
+    body = (d.marksReady ? '' : '<div class="note t-warn">Галочки «видано» запишуться, коли з’явиться вкладка «Бухгалтерія».</div>') +
+      (Object.keys(by).length ? Object.keys(by).map((m) => '<div class="card"><div class="between"><h2 style="margin:0">' + h(m) + '</h2><span class="muted">' +
+        by[m].filter((x) => x.done).length + ' з ' + by[m].length + ' видано</span></div><div class="list">' + by[m].map((x) =>
+        '<button class="item row" data-a="vyd" data-v="' + h(x.key) + '"' + (x.done || !d.marksReady ? ' disabled' : '') + '><span class="box' + (x.done ? ' on' : '') + '">' + (x.done ? '✓' : '') + '</span>' +
+        '<span style="flex:1;' + (x.done ? 'text-decoration:line-through;color:var(--text2)' : '') + '">' + h(x.sku || 'без артикула') + (x.qty > 1 ? ' ×' + x.qty : '') + '</span><span class="muted">№' + h(x.order) + '</span></button>').join('') + '</div></div>').join('')
+        : '<div class="center">На сьогодні позицій немає</div>');
+  }
+  return (tiles ? '<div class="kpis" style="grid-template-columns:repeat(' + Math.min(3, (tiles.match(/class="kpi"/g) || []).length) + ',1fr)">' + tiles + '</div>' : '') + seg + body;
+};
+function cardList(items, empty) { return items.length ? '<div class="card" style="padding:0 14px"><div class="list">' + items.join('') + '</div></div>' : '<div class="center">' + h(empty) + '</div>'; }
+function parcelOf(v) { const d = S.data.p; return v[0] === 'b' ? d.branch[+v.slice(1)] : d.road[+v.slice(1)]; }
+function renderSheet() {
+  const w = document.getElementById('sheetWrap'), x = S.sheet && S.tab === 'p' ? parcelOf(S.sheet) : null;
+  w.classList.toggle('on', !!x);
+  if (!x) return;
+  const kv = [['Клієнт', h(x.client || '—')], ['Телефон', x.phone ? '<a href="tel:+' + h(x.phone.replace(/^0/, '380')) + '">' + h(x.phone) + '</a>' : '—'], ['ТТН', h(x.ttn)],
+    ['Рахунок', h(short(x.fop))], ['Тип оплати', h(x.payType)], ['Повна вартість', money(x.total, x.cur)], ['Післяплата', money(x.cod, x.cur)],
+    ['Статус НП', h(x.status || '—')], x.arrived ? ['У відділенні з', h(x.arrived) + ' (' + x.days + ' дн)'] : ['План доставки', h(x.eta || '—')],
+    ['Платне зберігання', x.storageFrom ? 'з ' + h(x.storageFrom) : '—'], ['Доставка', x.cost ? money(x.cost) : '—'], ['Менеджер', h(x.mgr)]];
+  document.getElementById('sheet').innerHTML = '<div class="between" style="margin:0 0 10px"><span class="big">№' + h(x.no) + '</span><button class="icon-btn" data-a="closeSheet" aria-label="Закрити">✕</button></div>' +
+    '<div class="card">' + kv.map(([k, v]) => '<div class="kv"><span>' + k + '</span><span>' + v + '</span></div>').join('') + '</div>' +
+    (x.items.length ? '<div class="card"><h2>Товари</h2>' + x.items.map((i) => '<div style="padding:4px 0">' + h(i) + '</div>').join('') + '</div>' : '') +
+    '<div class="btns"><button class="btn sec" data-a="copy" data-v="' + h(x.ttn) + '">Копіювати ТТН</button>' +
+    (S.me.p.retadd ? '<button class="btn" data-a="sheetToRet" data-v="' + h(x.no) + '">Додати повернення</button>' : '') + '</div>';
+}
+function renderSelBar() {
+  const b = document.getElementById('selbar'), on = S.tab === 'p' && S.selMode && !S.form;
+  b.hidden = !on;
+  if (!on) return;
+  const n = Object.keys(S.sel).filter((k) => S.sel[k]).length;
+  b.innerHTML = '<div class="muted" style="margin:0 0 8px">' + (n ? 'Вибрано ' + n : 'Нічого не вибрано') + '</div><div class="btns"><button class="btn sec" data-a="copySel">Копіювати ТТН</button><button class="btn" data-a="remindSel">Текст нагадування</button></div>';
+}
+
+// ---------- 💰 Фінанси
+VIEWS.e = (d) => {
+  const p = S.me.p;
+  let out = '';
+  if (d.lim) {
+    const L = d.lim;
+    let tl = 0, tu = 0;
+    out += '<div class="card"><h2>Ліміти ФОП · поточний місяць</h2><div class="list">' + L.rows.map((x) => {
+      const used = x.limit - x.free; tl += x.limit; tu += used;
+      const share = pct(used, x.limit), open = S.open === 'm' + x.fop;
+      let k = share >= 100 ? 'danger' : (share >= 85 ? 'warn' : 'ok'), extra = '';
+      if (L.full) {
+        const perDay = x.inc / L.day, fc = perDay * L.days, fp = pct(fc + x.pend, x.limit);
+        k = fp >= 100 ? 'danger' : (fp >= 85 ? 'warn' : k);
+        if (open) extra = [['Надійшло', money(x.inc)], ['Очікує (накладені)', money(x.pend)], ['Темп місяця', money(perDay) + '/день'],
+          ['Можна приймати до кінця місяця', L.days > L.day ? money(Math.max(0, x.free) / (L.days - L.day)) + '/день' : '—'],
+          ['Прогноз на кінець місяця', money(fc) + ' · ' + pct(fc, x.limit) + '%']].map(([a, b]) => '<div class="kv"><span>' + a + '</span><span>' + b + '</span></div>').join('');
+      }
+      return '<button class="item" data-a="limOpen" data-v="m' + h(x.fop) + '"' + (L.full ? '' : ' disabled') + '><div class="between"><span class="t">' + h(short(x.fop)) + '</span>' + tone(k, share + '%') + '</div>' +
+        '<div class="bar"><i style="width:' + Math.min(100, share) + '%;background:' + (k === 'ok' ? 'var(--accent)' : 'var(--' + k + ')') + '"></i></div>' +
+        '<div class="muted">' + (L.full ? 'надійшло ' + fmt(x.inc) + ' + очікує ' + fmt(x.pend) + ' з ' + fmt(x.limit) + ' · ' : '') + 'вільно <b>' + fmt(x.free) + '</b> грн</div>' + extra + '</button>';
+    }).join('') + '</div><div class="muted" style="margin-top:8px">разом вільно ' + money(tl - tu) + ' з ' + money(tl) + '</div>' +
+      (p.limYear ? '<button class="btn sec" data-a="form" data-v="limY" style="margin-top:12px">Ліміти за рік</button>' : '') + '</div>';
+  }
+  if (d.bal) {
+    const tot = d.bal.rows.reduce((s, r) => s + r.uah, 0), canRec = p.bal && p.exp;
+    out += '<div class="card"><h2>Залишки</h2><div class="between"><span class="big">' + money(tot) + '</span><span class="muted">≈ ' + money(tot / d.bal.rate, 'USD') + '</span></div><div class="list" style="margin-top:8px">' +
+      d.bal.rows.map((r) => '<div class="item"><div class="between" style="align-items:center"><div>' + h(short(r.acc)) + '<div class="muted">' + h(r.cur) + '</div></div><div style="text-align:right"><b>' + money(r.nat, r.cur) + '</b>' +
+        (canRec ? '<div><button class="btn sm sec" style="margin-top:4px" data-a="rec" data-v="' + h(r.acc) + '">Звірити</button></div>' : '') + '</div></div></div>').join('') + '</div></div>';
+  }
+  if (d.exp) {
+    const top = d.exp.cats[0] ? d.exp.cats[0].uah : 1;
+    out += '<div class="card"><h2>Витрати · місяць</h2><div class="big">' + money(d.exp.total) + '</div>' +
+      d.exp.cats.map((c) => '<div style="margin-top:8px"><div class="between"><span>' + h(c.cat) + '</span><span>' + money(c.uah) + '</span></div><div class="bar"><i style="width:' + pct(c.uah, top) + '%"></i></div></div>').join('') +
+      '<div class="list" style="margin-top:8px">' + d.exp.last.map((x) => '<div class="item"><div class="between"><span class="t">' + h(x.cat + (x.emp ? ' · ' + x.emp : '')) + '</span><b>' + money(x.sum, x.cur) + '</b></div>' +
+        '<div class="muted">' + h(x.date + ' · ' + short(x.acc) + (x.desc ? ' · ' + x.desc : '')) + '</div></div>').join('') + '</div>' +
+      '<button class="btn" data-a="form" data-v="exp" style="margin-top:12px">Нова витрата</button></div>';
+  }
+  if (d.exch) {
+    out += '<div class="card"><h2>Обмін валют</h2><div class="list">' + (d.exch.length ? d.exch.map((x) => '<div class="item"><div class="t">' + h(short(x.from) + ' → ' + short(x.to)) + '</div><div class="muted">' +
+      h(x.date) + ' · ' + money(x.sumFrom, x.curFrom) + ' → ' + money(x.sumTo, x.curTo) + '</div></div>').join('') : '<div class="muted">Записів немає</div>') + '</div>' +
+      '<button class="btn" data-a="form" data-v="x" style="margin-top:12px">Новий обмін</button></div>';
+  }
+  if (d.pnl) {
+    out += '<div class="card"><h2>' + h(d.pnl.month) + ' · результат</h2>' + d.pnl.rows.map(([k, v], i) => '<div class="kv"' + (i === 4 ? ' style="font-weight:700"' : '') + '><span>' + h(k) + '</span><span>' + h(v || '—') + '</span></div>').join('') + '</div>';
+  }
+  return out || '<div class="center">Немає даних</div>';
+};
+
+// ---------- 🧾 Замовлення
+VIEWS.o = (d) => {
+  const c = d.counts;
+  const chips = [['all', 'Усі', c.all], ['today', 'Сьогодні', c.today], ['wait', 'Очікує отримання', c.wait], ['nocheck', 'Без чека', c.nocheck], ['cancel', 'Скасовані', c.cancel]]
+    .map(([id, l, n]) => '<button class="chip' + (S.of === id ? ' on' : '') + '" data-a="of" data-v="' + id + '">' + l + ' ' + n + '</button>').join('');
+  const list = d.orders.map((o) => {
+    const st = o.noCheck ? ['warn', 'Без чека'] : (o.refund ? ['danger', 'Скасовано, гроші не повернуто'] : (o.wait ? ['info', 'Очікує отримання'] : (/скас/i.test(o.status) ? ['danger', o.status] : ['neutral', o.status || '—'])));
+    const open = S.open === o.id;
+    let more = '';
+    if (open) {
+      const late = o.pays.filter((p) => p.status === 'paid' && !p.post).map((p) => p.when).join(', ');
+      more = '<div style="margin-top:8px">' + o.lines.map((l) => '<div class="kv"><span>' + h((l.sku ? l.sku + ' ' : '') + l.name) + '</span><span>' + l.qty + ' × ' + fmt(l.price) + '</span></div>').join('') + '</div>' +
+        '<div class="card" style="background:var(--bg);margin:8px 0 0">' + [['Клієнт', h(o.client || '—')], ['Телефон', o.phone ? '<a href="tel:+' + h(o.phone.replace(/^0/, '380')) + '">' + h(o.phone) + '</a>' : '—'],
+          ['ТТН', o.ttn ? '<a href="#" data-a="copy" data-v="' + h(o.ttn) + '">' + h(o.ttn) + '</a>' : '—'],
+          ['Оплати', o.pays.length ? o.pays.map((p) => h(short(p.acc) || '—') + ' · ' + money(p.amount, o.cur) + ' · ' + (p.post ? 'накладений' : 'пряма') + ' · ' + h(p.status === 'paid' ? 'оплачено ' + p.when : p.status)).join('<br>') : '—'],
+          ['Статус', h(o.status)], ['Менеджер', h(o.mgr)]].map(([k, v]) => '<div class="kv"><span>' + k + '</span><span>' + v + '</span></div>').join('') + '</div>';
+      if (o.noCheck) more += '<div class="note t-warn">Оплата на ФОП поза робочим часом (' + h(late) + '). Треба пробити чек вручну.</div>' + markBtn('чек', o.id, 'Чек пробито', d.marksReady);
+      if (o.refund) more += '<div class="note t-danger">Скасовано після оплати. Перевірте, чи повернуто гроші клієнту.</div>' + markBtn('повернуто', o.id, 'Гроші повернуто', d.marksReady);
+    }
+    return '<div class="item"><button class="item" style="padding:0" data-a="ord" data-v="' + h(o.id) + '"><div class="between"><span class="t">№' + h(o.id) + '</span><b>' + money(o.total, o.cur) + '</b></div>' +
+      '<div style="margin:4px 0">' + tone(st[0], st[1]) + '</div><div class="muted">' + h(o.when + (S.me.p.own ? '' : ' · ' + o.mgr) + (o.lines[0] ? ' · ' + o.lines[0].name : '') + (o.client ? ' · ' + o.client : '')) + '</div></button>' + more + '</div>';
+  });
+  return '<input class="inp" type="search" placeholder="№, телефон, ТТН або ім’я" data-f="q" value="' + h(S.q) + '" style="margin:0 0 12px" aria-label="Пошук замовлень">' +
+    '<div class="chips">' + chips + '</div>' + cardList(list, S.q ? 'Нічого не знайдено' : 'Замовлень немає');
+};
+function markBtn(type, key, label, ready) {
+  return ready ? '<button class="btn" data-a="mark" data-v="' + type + '|' + h(key) + '">' + label + '</button>' : '<div class="muted">Кнопка «' + label + '» запрацює після створення вкладки «Бухгалтерія».</div>';
+}
+
+// ---------- форми
+const FORMS = {};
+const accOpts = (sel) => S.data.e.refs.accounts.map((a) => '<option' + (a.name === sel ? ' selected' : '') + ' value="' + h(a.name) + '">' + h(short(a.name)) + ' · ' + h(a.cur) + '</option>').join('');
+const dateSeg = () => '<div class="seg">' + [['today', 'Сьогодні'], ['yday', 'Вчора'], ['other', 'Інша дата']].map(([id, l]) => '<button data-a="fdate" data-v="' + id + '" class="' + ((S.f.dmode || 'today') === id ? 'on' : '') + '">' + l + '</button>').join('') + '</div>' +
+  (S.f.dmode === 'other' ? '<input class="inp" type="date" data-f="dother" value="' + h(S.f.dother || '') + '" aria-label="Дата">' : '');
+function fDate() {
+  const now = new Date();
+  if (S.f.dmode === 'yday') return ddmmyyyy(new Date(now.getTime() - 864e5));
+  if (S.f.dmode === 'other') { const p = String(S.f.dother || '').split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : ''; }
+  return ddmmyyyy(now);
+}
+FORMS.exp = () => {
+  const r = S.data.e.refs, cats = r.categories.filter((c) => r.hideCats.indexOf(c) < 0);
+  const shown = S.f.allCats ? cats : cats.slice(0, 7).concat(S.f.cat && cats.indexOf(S.f.cat) >= 7 ? [S.f.cat] : []);
+  const needEmp = r.salaryCats.indexOf(S.f.cat) >= 0;
+  return '<label for="fa">Рахунок</label><select id="fa" class="inp" data-f="acc">' + accOpts(S.f.acc) + '</select>' +
+    '<label for="fs">Сума, <span id="fcur"></span></label><input id="fs" class="inp" inputmode="decimal" data-f="sum" value="' + h(S.f.sum || '') + '">' +
+    '<label>Категорія</label><div class="chips">' + shown.map((c) => '<button class="chip' + (S.f.cat === c ? ' on' : '') + '" data-a="fcat" data-v="' + h(c) + '">' + h(c) + '</button>').join('') +
+    (cats.length > 7 ? '<button class="chip" data-a="allCats">' + (S.f.allCats ? 'Згорнути' : 'Ще ' + (cats.length - 7)) + '</button>' : '') + '</div>' +
+    (needEmp ? '<label>Співробітник</label><div class="chips">' + r.employees.map((e) => '<button class="chip' + (S.f.emp === e ? ' on' : '') + '" data-a="femp" data-v="' + h(e) + '">' + h(e) + '</button>').join('') + '</div>' : '') +
+    '<label>Дата</label>' + dateSeg() + '<label for="fd">Опис</label><input id="fd" class="inp" data-f="desc" value="' + h(S.f.desc || '') + '">' +
+    '<p class="muted" id="fhint"></p><button class="btn" id="fsave" data-a="saveExp">Записати витрату</button>';
+};
+FORMS.x = () => '<label for="xf">З рахунку</label><select id="xf" class="inp" data-f="from">' + accOpts(S.f.from) + '</select>' +
+  '<label for="xa">Списано</label><input id="xa" class="inp" inputmode="decimal" data-f="a" value="' + h(S.f.a || '') + '">' +
+  '<label for="xt">На рахунок</label><select id="xt" class="inp" data-f="to">' + accOpts(S.f.to) + '</select>' +
+  '<label for="xb">Зараховано</label><input id="xb" class="inp" inputmode="decimal" data-f="b" value="' + h(S.f.b || '') + '">' +
+  '<label>Дата</label>' + dateSeg() + '<label for="xd">Опис</label><input id="xd" class="inp" data-f="desc" value="' + h(S.f.desc || '') + '">' +
+  '<p class="muted" id="fhint"></p><button class="btn" id="fsave" data-a="saveX">Записати обмін</button>';
+FORMS.rec = () => {
+  const row = S.data.e.bal.rows.find((r) => r.acc === S.f.acc) || S.data.e.bal.rows[0];
+  S.f.acc = row.acc; S.f.book = row.nat; S.f.cur = row.cur;
+  if (S.f.step === 2) {
+    const diff = num(S.f.fact) - row.nat;
+    return '<div class="card"><div class="kv"><span>Рахунок</span><span>' + h(short(row.acc)) + '</span></div><div class="kv"><span>В обліку</span><span>' + money(row.nat, row.cur) + '</span></div>' +
+      '<div class="kv"><span>Фактично</span><span>' + money(num(S.f.fact), row.cur) + '</span></div><div class="kv"><span>Різниця</span><span>' + (diff > 0 ? '+' : '') + money(diff, row.cur) + '</span></div></div>' +
+      '<div class="note t-info">Буде записано витрату «Вирівнювання бюджетів готівка» ' + (diff < 0 ? 'на ' + money(-diff, row.cur) : 'з мінусом на ' + money(diff, row.cur)) +
+      ' по рахунку «' + h(short(row.acc)) + '», дата сьогодні, вніс: ' + h(S.me.who) + '. Залишок стане ' + money(num(S.f.fact), row.cur) + '.</div>' +
+      '<button class="item row" data-a="sure"><span class="box' + (S.f.sure ? ' on' : '') + '">' + (S.f.sure ? '✓' : '') + '</span><span>Я перерахував(-ла) гроші, фактичний залишок вірний</span></button>' +
+      '<div class="btns"><button class="btn sec" data-a="recBack">Назад</button><button class="btn" data-a="recConfirm"' + (S.f.sure ? '' : ' disabled') + '>Підтвердити</button></div>';
+  }
+  return '<label for="ra">Рахунок</label><select id="ra" class="inp" data-f="acc" data-rerender="1">' + S.data.e.bal.rows.map((r) => '<option' + (r.acc === row.acc ? ' selected' : '') + ' value="' + h(r.acc) + '">' + h(short(r.acc)) + '</option>').join('') + '</select>' +
+    '<div class="card" style="margin-top:12px"><div class="kv"><span>В обліку</span><span>' + money(row.nat, row.cur) + '</span></div></div>' +
+    '<label for="rf">Фактичний залишок, ' + h(row.cur) + '</label><input id="rf" class="inp" inputmode="decimal" data-f="fact" value="' + h(S.f.fact || '') + '">' +
+    '<div class="note t-neutral" id="rdiff">Введіть суму</div><button class="btn" id="fsave" data-a="recNext">Далі</button>';
+};
+FORMS.limY = () => {
+  const y = S.data.e.limYear;
+  if (!y) return '<div class="center">Вкладки лімітів на цей рік немає</div>';
+  let tu = 0, tc = 0;
+  return '<div class="card"><div class="list">' + y.map((x) => {
+    const used = x.used || (x.m10 + x.nov + x.dec); tu += used; tc += x.cap;
+    const sh = Math.round(used / x.cap * 1000) / 10, k = sh >= 95 ? 'danger' : (sh >= 85 ? 'warn' : 'ok'), open = S.open === 'y' + x.name;
+    return '<button class="item" data-a="limOpen" data-v="y' + h(x.name) + '"><div class="between"><span class="t">' + h(x.name) + '</span>' + tone(k, String(sh).replace('.', ',') + '%') + '</div>' +
+      '<div class="bar"><i style="width:' + Math.min(100, sh) + '%;background:' + (k === 'ok' ? 'var(--accent)' : 'var(--' + k + ')') + '"></i></div><div class="muted">' + fmt(used) + ' з ' + fmt(x.cap) + ' грн · лишилось ' + fmt(x.cap - used) + '</div>' +
+      (open ? [['Січень–жовтень', x.m10], ['Листопад', x.nov], ['Грудень', x.dec]].map(([a, b]) => '<div class="kv"><span>' + a + '</span><span>' + money(b) + '</span></div>').join('') : '') + '</button>';
+  }).join('') + '</div><div class="muted" style="margin-top:8px">разом ' + fmt(tu) + ' з ' + fmt(tc) + ' грн · ' + String(Math.round(tu / tc * 1000) / 10).replace('.', ',') + '%</div></div>';
+};
+FORMS.ret = () => (S.f.fops ? '<div class="note t-warn">ФОП для замовлення не знайшовся — оберіть, на який ФОП повертається.</div><div class="chips">' +
+    S.f.fops.map((f) => '<button class="chip' + (S.f.fop === f ? ' on' : '') + '" data-a="rfop" data-v="' + h(f) + '">' + h(short(f)) + '</button>').join('') + '</div>' : '') +
+  '<label for="rno">Номер замовлення (необов’язково)</label><input id="rno" class="inp" inputmode="numeric" data-f="order" value="' + h(S.f.order || '') + '">' +
+  '<label for="rttn">ТТН повернення</label><input id="rttn" class="inp" inputmode="numeric" data-f="ttn" value="' + h(S.f.ttn || '') + '">' +
+  '<label for="rpay">Оплата доставки, грн (якщо платимо ми)</label><input id="rpay" class="inp" inputmode="decimal" data-f="pay" value="' + h(S.f.pay || '') + '">' +
+  '<label for="rcm">Коментар</label><input id="rcm" class="inp" data-f="comment" value="' + h(S.f.comment || '') + '">' +
+  '<p class="muted" id="fhint">Статус НП підтягнеться сам.</p><button class="btn" id="fsave" data-a="saveRet">Додати повернення</button>';
+
+/** Оновлює підказки й кнопку форми без перемальовування полів (щоб не губився фокус). */
+function syncForm() {
+  const hint = document.getElementById('fhint'), save = document.getElementById('fsave');
+  if (S.form === 'exp') {
+    const r = S.data.e.refs, acc = r.accounts.find((a) => a.name === S.f.acc) || r.accounts[0];
+    S.f.acc = acc.name; document.getElementById('fcur').textContent = acc.cur;
+    const needEmp = r.salaryCats.indexOf(S.f.cat) >= 0, ok = num(S.f.sum) > 0 && S.f.cat && (!needEmp || S.f.emp) && fDate();
+    hint.textContent = !S.f.cat ? 'Оберіть категорію і суму.' : (needEmp && !S.f.emp ? 'Для зарплати оберіть співробітника.' : 'Рядок піде у «Витрати» з позначкою «вніс: ' + S.me.who + '».');
+    save.disabled = !ok;
+  } else if (S.form === 'x') {
+    const accs = S.data.e.refs.accounts;
+    S.f.from = S.f.from || accs[0].name; S.f.to = S.f.to || (accs[1] || accs[0]).name;
+    const a = num(S.f.a), b = num(S.f.b);
+    hint.textContent = a > 0 && b > 0 ? 'Курс ' + (a / b).toFixed(2).replace('.', ',') : 'Вкажіть обидві суми.';
+    save.disabled = !(a > 0 && b > 0 && S.f.from !== S.f.to && fDate());
+  } else if (S.form === 'rec' && S.f.step !== 2) {
+    const el = document.getElementById('rdiff'), has = String(S.f.fact || '').trim() !== '' && !isNaN(num(S.f.fact)), diff = has ? Math.round((num(S.f.fact) - S.f.book) * 100) / 100 : 0;
+    el.className = 'note t-' + (!has ? 'neutral' : (diff === 0 ? 'ok' : (diff < 0 ? 'danger' : 'info')));
+    el.textContent = !has ? 'Введіть суму' : (diff === 0 ? 'Збігається з обліком' : (diff < 0 ? 'Не вистачає ' : 'Більше, ніж в обліку, на ') + money(Math.abs(diff), S.f.cur));
+    save.disabled = !has || diff === 0;
+  } else if (S.form === 'ret') {
+    save.disabled = String(S.f.ttn || '').replace(/\D/g, '').length < 11;
+  }
+  if (save && S.busy) save.disabled = true;
+}
+
+// ---------- дії
+function run(btn, p, okMsg, after) {
+  if (S.busy) return;
+  S.busy = true; if (btn) { btn.disabled = true; btn.dataset.t = btn.textContent; btn.textContent = 'Записую…'; }
+  p.then((r) => { S.busy = false; toast(typeof okMsg === 'function' ? okMsg(r) : okMsg); if (after) after(r); })
+    .catch((e) => { S.busy = false; if (btn) { btn.disabled = false; btn.textContent = btn.dataset.t; } toast(e.message); syncForm(); });
+}
+const ACT = {
+  tab: (v) => go(v), reload: () => load(), back: () => { S.form = ''; S.f = {}; render(); },
+  per: (v) => { S.per = v; S.day = null; load('a'); }, day: (v) => { S.day = +v; render(); },
+  pf: (v) => { S.pf = v; S.selMode = false; S.sel = {}; render(); },
+  selMode: () => { S.selMode = !S.selMode; S.sel = {}; render(); },
+  parcel: (v) => { const x = parcelOf(v); if (S.selMode && v[0] === 'b') { S.sel[x.ttn] = !S.sel[x.ttn]; render(); } else { S.sheet = v; renderSheet(); } },
+  closeSheet: () => { S.sheet = null; renderSheet(); },
+  copy: (v) => copy(v),
+  copySel: () => { const t = Object.keys(S.sel).filter((k) => S.sel[k]); t.length ? copy(t.join('\n')) : toast('Спершу виберіть посилки'); },
+  remindSel: () => {
+    const list = S.data.p.branch.filter((x) => S.sel[x.ttn]);
+    if (!list.length) return toast('Спершу виберіть посилки');
+    const first = (c) => { const p = String(c || '').trim().split(/\s+/); return p[1] || p[0] || ''; };   // «Прізвище Ім'я По батькові» → ім'я
+    copy(list.map((x) => 'Добрий день' + (x.client ? ', ' + first(x.client) : '') + '! Ваша посилка ТТН ' + x.ttn + ' чекає у відділенні Нової Пошти з ' + x.arrived +
+      (x.storageFrom ? '. З ' + x.storageFrom + ' зберігання стає платним' : '') + '. Будь ласка, заберіть її.').join('\n\n'));
+  },
+  sheetToRet: (v) => { S.sheet = null; S.form = 'ret'; S.f = { order: v }; render(); },
+  openRet: () => { S.form = 'ret'; S.f = {}; render(); },
+  rfop: (v) => { S.f.fop = v; render(); },
+  saveRet: (v, b) => run(b, api('addReturn', { order: S.f.order, ttn: S.f.ttn, pay: num(S.f.pay) || 0, comment: S.f.comment, fop: S.f.fop }),
+    (r) => r.needFop ? 'Оберіть ФОП' : 'Повернення додано' + (r.status ? ': ' + r.status : ''),
+    (r) => { if (r.needFop) { S.f.fops = r.fops; render(); return; } S.form = ''; S.f = {}; S.pf = 'ret'; load('p'); }),
+  retTaken: (v, b) => run(b, api('retTaken', { ttn: v }), 'Позначено «Забрали»', () => load('p')),
+  vyd: (v, b) => run(null, api('mark', { type: 'видано', key: v }), 'Позначено «видано»', () => { const x = S.data.p.vyd.find((i) => i.key === v); if (x) x.done = true; render(); }),
+  limOpen: (v) => { S.open = S.open === v ? '' : v; render(); },
+  form: (v) => { S.form = v; S.f = {}; S.open = ''; render(); window.scrollTo(0, 0); },
+  fcat: (v) => { S.f.cat = v; S.f.emp = ''; render(); }, femp: (v) => { S.f.emp = v; render(); }, allCats: () => { S.f.allCats = !S.f.allCats; render(); },
+  fdate: (v) => { S.f.dmode = v; render(); },
+  saveExp: (v, b) => run(b, api('addExpense', { acc: S.f.acc, cat: S.f.cat, emp: S.f.emp, sum: num(S.f.sum), date: fDate(), desc: S.f.desc }),
+    (r) => 'Витрату записано (рядок ' + r.row + ')', () => { S.form = ''; S.f = {}; load('e'); }),
+  saveX: (v, b) => run(b, api('addExchange', { from: S.f.from, to: S.f.to, sumFrom: num(S.f.a), sumTo: num(S.f.b), date: fDate(), desc: S.f.desc }),
+    (r) => 'Обмін записано (рядок ' + r.row + ')', () => { S.form = ''; S.f = {}; load('e'); }),
+  rec: (v) => { S.form = 'rec'; S.f = { acc: v }; render(); },
+  recNext: () => { S.f.step = 2; S.f.sure = false; render(); }, recBack: () => { S.f.step = 1; render(); }, sure: () => { S.f.sure = !S.f.sure; render(); },
+  recConfirm: (v, b) => run(b, api('reconcile', { acc: S.f.acc, fact: num(S.f.fact), book: S.f.book }),
+    (r) => r.diff ? 'Вирівнювання ' + (r.diff > 0 ? '+' : '') + money(r.diff, S.f.cur) + ' записано' : 'Залишок збігається, нічого не записано',
+    () => { S.form = ''; S.f = {}; load('e'); }),
+  of: (v) => { S.of = v; S.open = ''; load('o'); },
+  ord: (v) => { S.open = S.open === v ? '' : v; render(); },
+  mark: (v, b) => { const i = v.indexOf('|'); run(b, api('mark', { type: v.slice(0, i), key: v.slice(i + 1) }), 'Записано', () => load('o')); },
+};
+document.addEventListener('click', (e) => {
+  if (e.target.id === 'sheetWrap') { S.sheet = null; renderSheet(); return; }
+  const el = e.target.closest('[data-a]');
+  if (!el || el.disabled) return;
+  e.preventDefault();
+  ACT[el.dataset.a](el.dataset.v, el);
+});
+let qT;
+document.addEventListener('input', (e) => {
+  const f = e.target.dataset && e.target.dataset.f;
+  if (!f) return;
+  if (f === 'q') { S.q = e.target.value; clearTimeout(qT); qT = setTimeout(() => api('orders', { f: S.of, q: S.q }).then((d) => { S.data.o = d; if (S.tab === 'o' && !S.form) { const pos = e.target.selectionStart; render(); const i = document.querySelector('[data-f="q"]'); i.focus(); i.setSelectionRange(pos, pos); } }).catch((er) => toast(er.message)), 500); return; }
+  S.f[f] = e.target.value;
+  if (e.target.dataset.rerender || f === 'dother') { if (f === 'acc') S.f.fact = ''; render(); } else syncForm();
+});
+document.addEventListener('change', (e) => { const f = e.target.dataset && e.target.dataset.f; if (f && e.target.tagName === 'SELECT') { S.f[f] = e.target.value; if (e.target.dataset.rerender) { S.f.fact = ''; render(); } else syncForm(); } });
+</script>
+</body>
+</html>
